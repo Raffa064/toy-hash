@@ -74,8 +74,6 @@ size_t avalanche(uint8_t *data, uint64_t size) {
 }
 
 int test() {
-  srand(time(NULL));
-
   size_t N = 10000;
   size_t score = 0;
   size_t avg = 0;
@@ -97,11 +95,14 @@ int test() {
   return 0;
 }
 
-int print_hash(char *input) {
-  uint64_t h[4];
-  hash(h, (void*)input, strlen(input));
+void print_hash(uint64_t h[4]) {
   printf("%016" PRIx64 "%016" PRIx64 "%016" PRIx64 "%016" PRIx64 "\n", h[0], h[1], h[2], h[3]);
+}
 
+int print_hash_from_str(const char *str) {
+  uint64_t h[4];
+  hash(h, (void*)str, strlen(str));
+  print_hash(h);
   return 0;
 }
 
@@ -131,7 +132,17 @@ int print_hash_from_file(FILE *file) {
 
   buf[total_read] = '\0';
   
-  print_hash(buf);
+  uint64_t h[4];
+  hash(h, (void*)buf, total_read);
+  print_hash(h);
+  return 0;
+}
+
+int print_hash_rng() {
+  uint64_t h[4];
+  uint64_t rng = urand();
+  hash(h, (void*)&rng, sizeof(rng));
+  print_hash(h);
   return 0;
 }
 
@@ -142,7 +153,8 @@ int print_usage(char *progname, FILE* out) {
     "  -h        Show this dialog\n"
     "  -t        Run avalanche tests\n"
     "  -i <arg>  Output hash for argument\n"
-    "  -f <path> Output hash for file\n",
+    "  -f <path> Output hash for file\n"
+    "  -r <path> Output random hash\n",
     progname
   );
 
@@ -150,6 +162,7 @@ int print_usage(char *progname, FILE* out) {
 }
 
 int main(int argc, char **argv) {
+  srand(time(NULL));
   char *progname = shift(argc, argv);
 
   while (argc) {
@@ -157,8 +170,9 @@ int main(int argc, char **argv) {
 
     if (strcmp(opt, "-h") == 0) return print_usage(progname, stdout);
     if (strcmp(opt, "-t") == 0) return test();
-    if (strcmp(opt, "-i") == 0) return print_hash(shift(argc, argv));
+    if (strcmp(opt, "-i") == 0) return print_hash_from_str(shift(argc, argv));
     if (strcmp(opt, "-f") == 0) return print_hash_from_file(fopen(shift(argc, argv), "r"));
+    if (strcmp(opt, "-r") == 0) return print_hash_rng();
 
     print_usage(progname, stderr);
     fprintf(stderr, "Invalid option: '%s'\n", opt);
