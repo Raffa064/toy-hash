@@ -12,7 +12,11 @@
 #define shift(argc, argv) (argc--, *argv++)
 #define shiftv(argc, argv) (argc == 0? (printf("Missing argument value"), exit(1)), shift(argc, argv))
 
+#define MAX(a, b) (a > b? a : b)
+
 uint64_t mix(uint64_t x) {
+  x += 0xe3d7fc812cdd557eULL;
+
   x ^= x >> 33;
   x *= 0xd5d851e3d2c7fc7eULL;
 
@@ -23,8 +27,6 @@ uint64_t mix(uint64_t x) {
 }
 
 uint64_t ldring(const uint8_t *data, uint64_t size, uint64_t index) {
-  if (size == 0) return 0;
-
   uint64_t x = 0;
   for (size_t j = 0; j < 8; j++)
     x <<= 8, x |= data[(index + j) % size] & 0xFF;
@@ -33,9 +35,11 @@ uint64_t ldring(const uint8_t *data, uint64_t size, uint64_t index) {
 }
 
 void hash(uint64_t *h, const uint8_t *data, uint64_t size) {
-  memset(h, 0x1, 4 * sizeof(uint64_t));
+  memset(h, 0, 4 * sizeof(uint64_t));
+  
+  if (size == 0) return; // empty data -> empty hash.
 
-  for (size_t i = 0; i <= size; i++) {
+  for (size_t i = 0; i < MAX(4, size); i++) {
     uint64_t x = ldring(data, size, i);
     h[i & 3] ^= mix(x);
    
