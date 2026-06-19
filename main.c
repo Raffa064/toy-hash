@@ -39,10 +39,10 @@ void hash(uint64_t *h, const uint8_t *data, uint64_t size) {
     uint64_t x = ldring(data, size, i);
     h[i & 3] ^= mix(x);
    
-    h[0] ^= mix(h[2]);
-    h[1] += mix(h[3]);
-    h[2] ^= mix(h[1]);
-    h[3] += mix(h[0]);
+    h[0] ^= h[2];
+    h[1] += h[3];
+    h[2] ^= h[1];
+    h[3] += h[0];
   }
 }
 
